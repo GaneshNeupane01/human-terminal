@@ -4,13 +4,13 @@ import { triggerFlash } from '../utils/effects'
 
 export const flashCommand: Command = {
   name: 'flash',
-  description: 'Flash the screen white',
+  description: 'Flash the entire screen white',
   usage: 'flash',
   category: 'cinematic',
   execute: (_args, store) => {
-    triggerFlash(400)
+    triggerFlash(500)
     store.pushOutput(
-      <span className="text-warning">💫 Flash!</span>
+      <span className="text-warning">💫 Flashbang!</span>
     )
   },
 }

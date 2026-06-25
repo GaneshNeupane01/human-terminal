@@ -1,13 +1,9 @@
-import type { ReactNode } from 'react'
 import { terminalStore } from '../store/terminalStore'
 import { ClockWidget } from '../widgets/ClockWidget'
 import { TimerWidget } from '../widgets/TimerWidget'
 import { NoteWidget } from '../widgets/NoteWidget'
 import { TodoWidget } from '../widgets/TodoWidget'
 import { BreatheWidget } from '../widgets/BreatheWidget'
-import { HackWidget } from '../widgets/HackWidget'
-import { GlitchWidget } from '../widgets/GlitchWidget'
-import { NeonWidget } from '../widgets/NeonWidget'
 import { ScreensaverWidget } from '../widgets/ScreensaverWidget'
 import { SnakeGame } from '../games/SnakeGame'
 import { TypingTest } from '../games/TypingTest'
@@ -30,9 +26,6 @@ export function Widget({ widget }: Props) {
       case 'note': return <NoteWidget initialText={widget.props.initialText as string} />
       case 'todo': return <TodoWidget />
       case 'breathe': return <BreatheWidget />
-      case 'hack': return <HackWidget />
-      case 'glitch': return <GlitchWidget />
-      case 'neon': return <NeonWidget />
       case 'screensaver': return <ScreensaverWidget />
       case 'snake': return <SnakeGame />
       case 'typing_test': return <TypingTest />
@@ -50,8 +43,8 @@ export function Widget({ widget }: Props) {
       className="bg-bg/80 backdrop-blur-sm border border-primary/10 rounded-lg overflow-hidden animate-widget-unfold"
       style={{
         animation: 'fadeIn 0.3s ease-out',
-        minWidth: '220px',
-        maxWidth: '320px',
+        minWidth: '240px',
+        maxWidth: '340px',
       }}
     >
       <div className="flex items-center justify-between px-2 py-1.5 border-b border-primary/10 bg-primary/[0.02]">

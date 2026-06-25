@@ -4,15 +4,13 @@ import { triggerShake } from '../utils/effects'
 
 export const shakeCommand: Command = {
   name: 'shake',
-  description: 'Shake the terminal screen',
+  description: 'Shake the entire screen',
   usage: 'shake',
   category: 'cinematic',
   execute: (_args, store) => {
-    triggerShake(5)
+    triggerShake(8)
     store.pushOutput(
-      <span style={{ animation: 'glitch 0.1s ease-in-out 4' }} className="text-warning">
-        💥 BOOM!
-      </span>
+      <span className="text-warning">💥 EARTHQUAKE!</span>
     )
   },
 }

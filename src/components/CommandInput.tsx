@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { terminalStore } from '../store/terminalStore'
-import { executeCommand, getCompletionMatches } from '../commands/registry'
+import { executeCommand } from '../commands/registry'
+import { getCompletionMatches } from '../commands/commands-core'
 
 export function CommandInput() {
   const [input, setInput] = useState('')
@@ -15,12 +16,6 @@ export function CommandInput() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setSuggestions([])
-        setSelectedSuggestion(-1)
-        return
-      }
-
       if (e.ctrlKey && e.key === 'k') {
         e.preventDefault()
         inputRef.current?.focus()
@@ -33,24 +28,16 @@ export function CommandInput() {
   }, [])
 
   useEffect(() => {
-    if (terminalStore.mode === 'focus') {
-      document.body.style.cursor = 'none'
-    } else {
-      document.body.style.cursor = ''
-    }
-    return () => { document.body.style.cursor = '' }
-  }, [terminalStore.mode])
-
-  useEffect(() => {
     const handleGlobal = (e: KeyboardEvent) => {
-      if (terminalStore.mode === 'focus') {
-        if (e.key === 'Escape') {
+      if (e.key === 'Escape') {
+        if (terminalStore.fullscreenEffect) {
+          terminalStore.setFullscreenEffect(null)
+          return
+        }
+        if (terminalStore.mode === 'focus') {
           terminalStore.toggleMode('focus')
           return
         }
-      }
-
-      if (e.key === 'Escape') {
         setSuggestions([])
         focusInput()
       }
@@ -146,15 +133,23 @@ export function CommandInput() {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value
     setInput(val)
+    if (val.length > 0) {
+      const matches = getCompletionMatches(val)
+      setSuggestions(matches)
+      setSelectedSuggestion(-1)
+    } else {
+      setSuggestions([])
+    }
   }
 
   return (
-    <div className="flex-shrink-0 border-t border-primary/10">
+    <div>
       {suggestions.length > 0 && (
-        <div className="flex flex-wrap gap-1 px-2 py-1 bg-accent/5 border-b border-accent/10">
-          {suggestions.map((s, i) => (
+        <div className="flex flex-wrap gap-1 pb-1">
+          {suggestions.slice(0, 8).map((s, i) => (
             <button
               key={s}
+              type="button"
               onClick={() => {
                 setInput(s + ' ')
                 setSuggestions([])
@@ -171,30 +166,23 @@ export function CommandInput() {
           ))}
         </div>
       )}
-      <form onSubmit={handleSubmit} className="flex items-center px-3 py-2 gap-2">
-        <span className="text-accent text-sm font-bold select-none" aria-hidden="true">{'>'}</span>
+      <form onSubmit={handleSubmit} className="flex items-center gap-2 py-1">
+        <span className="text-accent text-xs font-bold select-none shrink-0">
+          {terminalStore.currentPath} &gt;
+        </span>
         <input
           ref={inputRef}
           type="text"
           value={input}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
-          placeholder={terminalStore.mode === 'focus' ? '' : 'Type a command...'}
-          className="flex-1 bg-transparent text-primary text-sm outline-none border-none placeholder-primary/20"
+          placeholder="Type a command..."
+          className="flex-1 bg-transparent text-primary text-sm outline-none border-none placeholder-primary/20 min-w-0"
           autoComplete="off"
           spellCheck={false}
           autoFocus
           aria-label="Command input"
         />
-        {input.length > 0 && (
-          <button
-            type="submit"
-            className="text-accent text-xs hover:text-accent-secondary transition-colors"
-            aria-label="Execute command"
-          >
-            ⏎
-          </button>
-        )}
       </form>
     </div>
   )

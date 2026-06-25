@@ -1,16 +1,45 @@
 import { Command } from './registry'
+import { getAllCommands } from './commands-core'
 import type { TerminalStore } from '../store/terminalStore'
 
-export const folders: Record<string, { name: string; icon: string; description: string; contents?: string[] }> = {
+export interface FolderInfo {
+  name: string
+  icon: string
+  description: string
+  contents?: string[]
+}
+
+// Base folders (not derived from command categories)
+const baseFolders: Record<string, FolderInfo> = {
   weather: { name: 'weather', icon: '🌤️', description: 'Weather tools', contents: ['forecast', 'temperature'] },
   notes: { name: 'notes', icon: '📝', description: 'Your notes' },
-  games: { name: 'games', icon: '🎮', description: 'Mini games', contents: ['snake', 'pong', 'typing', 'memory', '2048', 'reaction', 'rhythm'] },
-  vault: { name: 'vault', icon: '🔐', description: 'Secret vault', contents: ['?'] },
+  games: { name: 'games', icon: '🎮', description: 'Mini games', contents: ['snake', 'typing', 'reaction'] },
+  vault: { name: 'vault', icon: '🔐', description: 'Secret vault' },
   archive: { name: 'archive', icon: '📦', description: 'Archived content' },
-  effects: { name: 'effects', icon: '⚡', description: 'Visual effects', contents: ['hack', 'glitch', 'neon', 'warp', 'scan', 'fireworks'] },
-  cinema: { name: 'cinema', icon: '🎬', description: 'Cinematic sequences', contents: ['hack', 'boot', 'movie'] },
-  toys: { name: 'toys', icon: '🧸', description: 'Playful commands', contents: ['ascii', 'emoji', 'screensaver', 'confetti', 'mirror'] },
   scenes: { name: 'scenes', icon: '🎭', description: 'Saved scenes' },
+}
+
+// Category-to-folder mapping
+const categoryFolders: Record<string, { folder: string; icon: string; description: string }> = {
+  cinematic: { folder: 'cinema', icon: '🎬', description: 'Cinematic sequences' },
+  fun: { folder: 'toys', icon: '🧸', description: 'Playful commands' },
+  utility: { folder: 'tools', icon: '🔧', description: 'Utility commands' },
+  system: { folder: 'system', icon: '⚙️', description: 'System commands' },
+  hidden: { folder: 'vault', icon: '🔐', description: 'Secret vault' },
+}
+
+export function getFolders(): Record<string, FolderInfo> {
+  const allCommands = getAllCommands()
+  const result = { ...baseFolders }
+
+  for (const [cat, info] of Object.entries(categoryFolders)) {
+    const contents = allCommands
+      .filter(c => c.category === cat)
+      .map(c => c.name)
+    result[info.folder] = { name: info.folder, icon: info.icon, description: info.description, contents }
+  }
+
+  return result
 }
 
 export const lsCommand: Command = {
@@ -19,6 +48,7 @@ export const lsCommand: Command = {
   usage: 'ls [path]',
   category: 'filesystem',
   execute: (args, store) => {
+    const folders = getFolders()
     const path = args[0]
     if (path) {
       const folder = folders[path.replace(/\/$/, '')]

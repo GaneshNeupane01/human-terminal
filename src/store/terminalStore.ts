@@ -109,6 +109,10 @@ export class TerminalStore {
   mode: TerminalMode = 'normal'
   input: string = ''
   totalCommandCount: number = 0
+  currentPath: string = '~'
+  fullscreenEffect: string | null = null
+  audioContext: AudioContext | null = null
+  musicSource: AudioBufferSourceNode | OscillatorNode | null = null
 
   subscribe(listener: Listener) {
     this.listeners.add(listener)
@@ -231,6 +235,16 @@ export class TerminalStore {
 
   toggleMode(mode: TerminalMode) {
     this.mode = this.mode === mode ? 'normal' : mode
+    this.emit()
+  }
+
+  setFullscreenEffect(effect: string | null) {
+    this.fullscreenEffect = effect
+    this.emit()
+  }
+
+  setPath(path: string) {
+    this.currentPath = path
     this.emit()
   }
 

@@ -1,33 +1,28 @@
 import { Command } from './registry'
 import type { TerminalStore } from '../store/terminalStore'
-import { triggerShake, triggerFlash } from '../utils/effects'
+import { triggerShake } from '../utils/effects'
 
 export const glitchCommand: Command = {
   name: 'glitch',
-  description: 'Apply a glitch effect to the screen',
+  description: 'Apply a fullscreen glitch effect',
   usage: 'glitch',
   category: 'cinematic',
   execute: (_args, store) => {
-    triggerShake(4)
-    triggerFlash(200)
-
-    store.addWidget({
-      id: '',
-      type: 'glitch',
-      title: 'Glitch',
-      props: {},
-    })
-
+    triggerShake(6)
+    store.setFullscreenEffect('glitch')
     store.pushOutput(
-      <span className="text-accent" style={{ animation: 'glitch 0.2s ease-in-out 6' }}>
+      <span className="text-accent" style={{ animation: 'glitch 0.15s ease-in-out 8' }}>
         ⚡ GLITCH MODULE ACTIVATED
       </span>
     )
-
+    store.pushOutput(
+      <span className="text-primary/40 text-xs">Press Esc to dismiss</span>,
+      'system'
+    )
     setTimeout(() => {
       store.pushOutput(
         <span className="text-primary/60 text-xs">System stabilized.</span>
       )
-    }, 1500)
+    }, 3500)
   },
 }

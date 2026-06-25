@@ -1,4 +1,5 @@
-import { Command, getAllCommands, getCommand } from './registry'
+import { Command } from './registry'
+import { getAllCommands, getCommand } from './commands-core'
 import type { TerminalStore } from '../store/terminalStore'
 import { getAliasesForCommand } from '../utils/parser'
 

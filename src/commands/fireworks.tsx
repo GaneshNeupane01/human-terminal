@@ -4,12 +4,12 @@ import { triggerParticles } from '../utils/effects'
 
 export const fireworksCommand: Command = {
   name: 'fireworks',
-  description: 'Display a fireworks show',
+  description: 'Display a fullscreen fireworks show',
   usage: 'fireworks',
   category: 'cinematic',
   execute: (_args, store) => {
-    for (let i = 0; i < 5; i++) {
-      setTimeout(() => triggerParticles(50), i * 400)
+    for (let i = 0; i < 8; i++) {
+      setTimeout(() => triggerParticles(60), i * 300)
     }
     store.pushOutput(
       <span className="text-warning">🎆 Fireworks launched!</span>

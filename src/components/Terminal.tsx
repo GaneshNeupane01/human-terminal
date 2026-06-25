@@ -1,29 +1,38 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { useRef, useEffect, useReducer } from 'react'
 import { terminalStore } from '../store/terminalStore'
 import { CommandInput } from './CommandInput'
 import { OutputLine } from './OutputLine'
 import { Widget } from './Widget'
+import { FullscreenEffect } from './FullscreenEffect'
 
 export function Terminal() {
-  const output = useSyncExternalStore(
-    (cb) => terminalStore.subscribe(cb),
-    () => terminalStore.output,
-    () => []
-  )
-
-  const outputRef = useRef<HTMLDivElement>(null)
+  const [, forceUpdate] = useReducer(x => x + 1, 0)
 
   useEffect(() => {
-    if (outputRef.current) {
-      outputRef.current.scrollTop = outputRef.current.scrollHeight
-    }
-  }, [output])
+    const unsub = terminalStore.subscribe(() => forceUpdate())
+    return () => { unsub() }
+  }, [])
 
-  const mode = useSyncExternalStore(
-    (cb) => terminalStore.subscribe(cb),
-    () => terminalStore.mode,
-    () => 'normal'
-  )
+  const output = terminalStore.output
+  const widgets = terminalStore.widgets
+  const mode = terminalStore.mode
+  const fullscreenEffect = terminalStore.fullscreenEffect
+
+  const scrollRef = useRef<HTMLDivElement>(null)
+
+  // Auto-scroll on new output: keep prompt at max 30% from top
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+
+    // Only auto-scroll if user hasn't manually scrolled up
+    const distFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight
+    if (distFromBottom > 150) return
+
+    const target = Math.max(0, el.scrollHeight - window.innerHeight * 0.3)
+    const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight)
+    el.scrollTop = Math.min(target, maxScroll)
+  }, [output.length, output[output.length - 1]?.id])
 
   if (mode === 'focus') {
     return (
@@ -35,37 +44,46 @@ export function Terminal() {
           {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
         </div>
         <div className="absolute bottom-8 text-xs text-primary/20">
-          Press <span className="text-accent">Esc</span> to exit focus mode
+          Press <span className="text-accent">Esc</span> to exit
         </div>
       </div>
     )
   }
 
   return (
-    <div className="flex flex-col h-full">
-      <div ref={outputRef} className="flex-1 overflow-y-auto px-3 py-2 space-y-0.5">
-        {output.length === 0 && (
+    <div className="h-full w-full bg-bg relative">
+      {fullscreenEffect && <FullscreenEffect type={fullscreenEffect} />}
+      <div id="effect-layer" className="fixed inset-0 pointer-events-none z-40" />
+
+      {/* Single unified scrollable terminal — like a real terminal */}
+      <div
+        ref={scrollRef}
+        className="h-full overflow-y-auto px-4 py-3 space-y-0.5"
+      >
+        {output.length === 0 && widgets.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full text-center animate-fadeIn">
             <div className="text-accent text-lg font-bold tracking-wider mb-1">✦  HUMAN TERMINAL  ✦</div>
             <div className="text-primary/40 text-sm mb-4">Type <span className="text-accent">help</span> to begin.</div>
           </div>
         )}
+
         {output.map(line => (
           <OutputLine key={line.id} line={line} />
         ))}
-      </div>
 
-      {terminalStore.widgets.length > 0 && (
-        <div className="flex-shrink-0 flex gap-2 px-3 py-2 overflow-x-auto border-t border-primary/5">
-          {terminalStore.widgets.map(w => (
-            <div key={w.id} className="flex-shrink-0">
-              <Widget widget={w} />
-            </div>
-          ))}
+        {widgets.length > 0 && (
+          <div className="flex flex-wrap gap-3 py-3">
+            {widgets.map(w => (
+              <Widget key={w.id} widget={w} />
+            ))}
+          </div>
+        )}
+
+        {/* Sticky input stays visible — still part of unified scroll container */}
+        <div className="sticky bottom-0 bg-bg pt-2">
+          <CommandInput />
         </div>
-      )}
-
-      <CommandInput />
+      </div>
     </div>
   )
 }

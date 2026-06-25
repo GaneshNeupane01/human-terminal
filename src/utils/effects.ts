@@ -84,9 +84,8 @@ export function triggerShake(intensity = 3) {
   if (!root) return
   root.style.animation = 'none'
   void root.offsetHeight
-  root.style.animation = `shake ${0.3 + intensity * 0.1}s ease-in-out`
-  root.style.animation = `glitch 0.3s ease-in-out 3`
-  setTimeout(() => { root.style.animation = '' }, 1000)
+  root.style.animation = `shake ${0.2 + intensity * 0.05}s ease-in-out`
+  setTimeout(() => { root.style.animation = '' }, 2000)
 }
 
 export function triggerFlash(duration = 300) {

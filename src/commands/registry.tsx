@@ -1,6 +1,6 @@
 import { terminalStore } from '../store/terminalStore'
-import { parseCommand, getAliasesForCommand } from '../utils/parser'
-import type { ReactNode } from 'react'
+import { parseCommand } from '../utils/parser'
+import { registerCommand, getCommand, setStore } from './commands-core'
 import { helpCommand } from './help'
 import { weatherCommand } from './weather'
 import { clockCommand } from './clock'
@@ -44,57 +44,11 @@ import { snakeCommand, typingCommand, reactionCommand } from './games'
 
 import type { TerminalStore } from '../store/terminalStore'
 
-export interface Command {
-  name: string
-  aliases?: string[]
-  description: string
-  usage: string
-  category: 'utility' | 'fun' | 'cinematic' | 'system' | 'hidden' | 'filesystem'
-  execute: (args: string[], store: TerminalStore) => void | Promise<void>
-  hidden?: boolean
-}
-
-const commandRegistry = new Map<string, Command>()
-
-export function registerCommand(cmd: Command) {
-  commandRegistry.set(cmd.name, cmd)
-  cmd.aliases?.forEach(a => commandRegistry.set(a, { ...cmd, name: a }))
-}
-
-export function getCommand(name: string): Command | undefined {
-  return commandRegistry.get(name)
-}
-
-export function getAllCommands(): Command[] {
-  const seen = new Set<string>()
-  const result: Command[] = []
-  for (const cmd of commandRegistry.values()) {
-    if (!seen.has(cmd.name)) {
-      seen.add(cmd.name)
-      if (!cmd.hidden || terminalStore.isUnlocked(cmd.name)) {
-        result.push(cmd)
-      }
-    }
-  }
-  return result.sort((a, b) => a.name.localeCompare(b.name))
-}
-
-export function getCompletionMatches(prefix: string): string[] {
-  const matches: string[] = []
-  const seen = new Set<string>()
-  for (const cmd of commandRegistry.values()) {
-    if (!seen.has(cmd.name) && cmd.name.startsWith(prefix)) {
-      seen.add(cmd.name)
-      if (!cmd.hidden || terminalStore.isUnlocked(cmd.name)) {
-        matches.push(cmd.name)
-      }
-    }
-  }
-  return matches.sort()
-}
+export type { Command } from './commands-core'
 
 export function initCommands() {
-  const commands: Command[] = [
+  setStore(terminalStore)
+  const commands = [
     helpCommand, weatherCommand, clockCommand, timerCommand, noteCommand,
     todoCommand, calculateCommand, quoteCommand, jokeCommand, focusCommand,
     breatheCommand, hackCommand, glitchCommand, fireworksCommand, confettiCommand,
@@ -124,6 +78,7 @@ export function executeCommand(input: string) {
     const history = terminalStore.commandHistory
     const lines = history.slice(0, 30).map((h, i) => `  ${i + 1}. ${h.command}`).join('\n')
     terminalStore.pushCommand(input)
+    terminalStore.pushOutput(input, 'command')
     terminalStore.pushOutput(
       <pre className="text-accent-secondary text-xs leading-relaxed">{lines}</pre>
     )
@@ -153,6 +108,7 @@ export function executeCommand(input: string) {
   }
 
   terminalStore.pushCommand(input)
+  terminalStore.pushOutput(input, 'command')
 
   if (['hack', 'glitch', 'fireworks', 'confetti', 'neon', 'warp', 'scan', 'shake', 'flash', 'pulse', 'retro'].includes(cmdName)) {
     terminalStore.cinematicCount++
